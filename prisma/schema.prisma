@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+id        String   @id @default(cuid())
+email     String   @unique
+name      String?
+role      String   @default("talent") // 'talent' or 'recruiter'
+isAdmin   Boolean  @default(false)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+bridgeOpportunities BridgeOpportunity[] // reverse relation
+exchangeRequestsSent ExchangeRequest[] @relation("UserSentRequests")
+messages Message[]
+}
+
+model BridgeOpportunity {
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  type           String
+  industry       String
+  role           String
+  locationType   String
+  school         String
+  cost           String
+  verified       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  createdById    String?
+  createdBy      User?    @relation(fields: [createdById], references: [id])
+}
+
+model TalentProfile {
+  id                Int      @id @default(autoincrement())
+  name              String
+  email             String   @unique
+  employmentStatus  String
+  seeking           String
+  summary           String
+  skills            String[]
+  education         String
+  school            String
+  workInterests     String[]
+  certifications    String[]
+  desiredLocations  String[]
+  experienceYears   Int
+  remotePreference  Boolean
+  languages         String[]
+  linkedinUrl       String?
+  githubUrl         String?
+  portfolioUrl      String?
+  createdAt         DateTime @default(now())
+  exchangeRequests  ExchangeRequest[] @relation("TalentProfileRequests")
+}
+
+model ExchangeRequest {
+  id            Int      @id @default(autoincrement())
+  senderId      String
+  recipientId   Int
+  type          String   // basic, direct_hire, interview, documentation
+  status        String   // pending, accepted, denied
+  message       String
+  calendlyUrl   String?
+  createdAt     DateTime @default(now())
+  sender        User     @relation("UserSentRequests", fields: [senderId], references: [id])
+  recipient     TalentProfile @relation("TalentProfileRequests", fields: [recipientId], references: [id])
+  messages      Message[]
+}
+
+model Message {
+  id                Int      @id @default(autoincrement())
+  exchangeRequestId Int
+  senderId          String
+  content           String
+  createdAt         DateTime @default(now())
+  exchangeRequest   ExchangeRequest @relation(fields: [exchangeRequestId], references: [id])
+  sender            User     @relation(fields: [senderId], references: [id])
+}

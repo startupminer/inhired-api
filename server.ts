@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Request, Response } from "express";
 import cors from "cors";
 import talentProfilesRouter from "./api/talent-profiles/route-express";
 
@@ -11,7 +11,7 @@ app.use(express.json());
 // Mount your API routes
 app.use("/api/talent-profiles", talentProfilesRouter);
 
-app.get("/", (_req, res) => {
+app.get("/", (_req: Request, res: Response) => {
   res.send("Backend API is running!");
 });
 
